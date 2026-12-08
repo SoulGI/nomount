@@ -21,6 +21,8 @@
   "block_isolated_uids_desc": "Lewati pengalihan untuk proses Android yang terisolasi (UID 90000-99999).",
   "safe_mode": "Mode Aman",
   "safe_mode_desc": "Nonaktifkan injeksi pada boot berikutnya",
+  "no_auto_safemode": "Nonaktifkan Mode Aman Otomatis",
+  "no_auto_safemode_desc": "Menonaktifkan masuk otomatis ke mode aman. Hanya untuk pengujian.",
   "clear_rules": "Bersihkan aturan",
   "clear_uids": "Bersihkan UID",
   "clear_all": "Bersihkan semuanya",

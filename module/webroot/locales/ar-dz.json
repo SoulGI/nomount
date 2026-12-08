@@ -21,6 +21,8 @@
   "block_isolated_uids_desc": "تجاوز إعادة التوجيه للعمليات المعزولة في أندرويد (UIDs من 90000 لـ 99999).",
   "safe_mode": "الوضع الآمن (Safe Mode)",
   "safe_mode_desc": "حبس الحقن في التشغيل الجاي",
+  "no_auto_safemode": "حبس الوضع الآمن التلقائي",
+  "no_auto_safemode_desc": "يحبس الدخول التلقائي للوضع الآمن. للتجريب فقط.",
   "clear_rules": "امسح القواعد",
   "clear_uids": "امسح UIDs",
   "clear_all": "امسح كلش",

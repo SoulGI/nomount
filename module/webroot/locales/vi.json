@@ -21,6 +21,8 @@
   "block_isolated_uids_desc": "Vô hiệu hóa chuyển hướng cho các tiến trình biệt lập trên Android (UID 90000-99999).",
   "safe_mode": "Chế độ an toàn",
   "safe_mode_desc": "Vô hiệu hóa tiêm mã vào lần khởi động tiếp theo",
+  "no_auto_safemode": "Tắt chế độ an toàn tự động",
+  "no_auto_safemode_desc": "Vô hiệu hóa việc tự động vào chế độ an toàn. Chỉ dùng để thử nghiệm.",
   "clear_rules": "Xoá các luật",
   "clear_uids": "Xoá các UID",
   "clear_all": "Xóa tất cả",

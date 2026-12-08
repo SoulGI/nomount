@@ -155,7 +155,7 @@ function renderLanguagePicker() {
 const MOD_DIR = "/data/adb/modules";
 const NM_DATA = "/data/adb/nomount";
 const NM_BIN = "/data/adb/modules/nomount/bin/nm";
-const FILES = { disable: `${NM_DATA}/disable`, exclusions: `${NM_DATA}/.exclusion_list.json`, isolated: `${NM_DATA}/.block_isolated_uids`, theme: `${NM_DATA}/theme.json`, dump_rules: `${NM_DATA}/dump_rules` };
+const FILES = { disable: `${NM_DATA}/disable`, auto_safemode: `${NM_DATA}/.auto_safemode`, exclusions: `${NM_DATA}/.exclusion_list.json`, isolated: `${NM_DATA}/.block_isolated_uids`, no_auto_safemode: `${NM_DATA}/.no_auto_safemode`, theme: `${NM_DATA}/theme.json`, dump_rules: `${NM_DATA}/dump_rules` };
 const shellQuote = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'";
 const APP_ICON_FALLBACK = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzgwODA4MCI+PHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bTAgMThjLTQuNDEgMC04LTMuNTktOC04czMuNTktOCA4LTggOCAzLjU5IDggOC0zLjU5IDgtOCA4eiIvPjwvc3ZnPg==";
 const viewLoadState = { 'view-home': false, 'view-modules': false, 'view-exclusions': false, 'view-options': false };
@@ -1028,6 +1028,7 @@ function readUiState() {
                 `[ -f "${FILES.disable}" ] && echo yes || echo no; echo "${NM_STATE_SEP}"; ` +
                 `[ -f "${FILES.dump_rules}" ] && echo yes || echo no; echo "${NM_STATE_SEP}"; ` +
                 `${NM_BIN} uid block_isolated 2>/dev/null; echo "${NM_STATE_SEP}"; ` +
+                `[ -f "${FILES.no_auto_safemode}" ] && echo yes || echo no; echo "${NM_STATE_SEP}"; ` +
                 `cat "${FILES.exclusions}" 2>/dev/null || echo "[]"`);
             const parts = stdout.split(NM_STATE_SEP);
             return {
@@ -1035,7 +1036,8 @@ function readUiState() {
                 safeMode: parts[1].trim() === 'yes',
                 dumpRules: parts[2].trim() === 'yes',
                 isolated: parts[3].trim(),
-                exclusions: parts.slice(4).join(NM_STATE_SEP).trim(),
+                noAutoSafemode: parts[4].trim() === 'yes',
+                exclusions: parts.slice(5).join(NM_STATE_SEP).trim(),
             };
         })();
         uiStatePromise.then(clear, clear);
@@ -1404,6 +1406,7 @@ async function loadOptions() {
     if (!optionsInitialized) initOptionsUI();
 
     const swSafe = document.querySelector('#setting-safemode input');
+    const swNoAuto = document.querySelector('#setting-no-auto-safemode input');
     const swDumpRules = document.querySelector('#setting-dumprule input');
     const swIso = document.querySelector('#setting-isolated input');
     const swIsoCard = document.getElementById('setting-isolated-card');
@@ -1412,6 +1415,9 @@ async function loadOptions() {
 
     if (swSafe)
         swSafe.checked = state.safeMode;
+
+    if (swNoAuto)
+        swNoAuto.checked = state.noAutoSafemode;
 
     if (swDumpRules) {
         swDumpRules.checked = state.dumpRules;
@@ -1600,6 +1606,7 @@ function initOptionsUI() {
     }
 
     const swSafe = document.querySelector('#setting-safemode input');
+    const swNoAuto = document.querySelector('#setting-no-auto-safemode input');
     const swDumpRules = document.querySelector('#setting-dumprule input');
     const swIso = document.querySelector('#setting-isolated input');
     const swIsoCard = document.getElementById('setting-isolated-card');
@@ -1608,8 +1615,15 @@ function initOptionsUI() {
     const btnClearUids = document.getElementById('btn-clear-uids-only');
     const btnClearAll = document.getElementById('btn-clear-all');
 
+    // Toggling this switch is always manual: drop the auto marker on the way in so the
+    // safe mode the user asked for is never treated as the transient bootloop one.
     if (swSafe)
-        swSafe.onchange = e => exec(e.target.checked ? `touch ${FILES.disable}` : `rm ${FILES.disable}`);
+        swSafe.onchange = e => exec(e.target.checked
+            ? `rm -f ${FILES.auto_safemode}; touch ${FILES.disable}`
+            : `rm -f ${FILES.disable} ${FILES.auto_safemode}`);
+
+    if (swNoAuto)
+        swNoAuto.onchange = e => exec(e.target.checked ? `touch ${FILES.no_auto_safemode}` : `rm -f ${FILES.no_auto_safemode}`);
 
     if (swDumpRules)
         swDumpRules.onchange = async e => {

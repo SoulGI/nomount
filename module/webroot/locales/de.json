@@ -21,6 +21,8 @@
   "block_isolated_uids_desc": "Umleitung für isolierte Android-Prozesse (Benutzer-IDs 90000-99999) umgehen.",
   "safe_mode": "Sicherer Modus",
   "safe_mode_desc": "Injektion beim nächsten Hochfahren deaktivieren",
+  "no_auto_safemode": "Automatischen sicheren Modus deaktivieren",
+  "no_auto_safemode_desc": "Deaktiviert den automatischen Wechsel in den sicheren Modus. Nur für Tests.",
   "clear_rules": "Regeln zurücksetzen",
   "clear_uids": "Benutzer-IDs zurücksetzen",
   "clear_all": "Alles zurücksetzen",

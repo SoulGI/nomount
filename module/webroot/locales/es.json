@@ -21,6 +21,8 @@
   "block_isolated_uids_desc": "Omite la redirección para los procesos aislados de Android (UIDs 90000-99999).",
   "safe_mode": "Modo seguro",
   "safe_mode_desc": "Deshabilita la inyección en el próximo arranque",
+  "no_auto_safemode": "Desactivar modo seguro automático",
+  "no_auto_safemode_desc": "Desactiva la entrada automática en modo seguro. Solo para pruebas.",
   "clear_rules": "Limpiar las reglas",
   "clear_uids": "Limpiar los UIDs",
   "clear_all": "Limpiar todo",

@@ -21,6 +21,8 @@
   "block_isolated_uids_desc": "Blokuje przekierowania dla izolowanych procesów Androida (UID 90000-99999).",
   "safe_mode": "Tryb awaryjny",
   "safe_mode_desc": "Wyłącza wstrzyknięcia przy następnym uruchomieniu",
+  "no_auto_safemode": "Wyłącz automatyczny tryb awaryjny",
+  "no_auto_safemode_desc": "Wyłącza automatyczne przechodzenie w tryb awaryjny. Tylko do testów.",
   "clear_rules": "Wyczyść reguły",
   "clear_uids": "Wyczyść UID",
   "clear_all": "Wyczyść wszystko",

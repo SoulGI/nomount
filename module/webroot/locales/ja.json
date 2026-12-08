@@ -21,6 +21,8 @@
   "block_isolated_uids_desc": "Android の分離プロセス（UID 90000-99999）のリダイレクトをバイパスします。",
   "safe_mode": "セーフモード",
   "safe_mode_desc": "次回起動時にモジュールのインジェクションを無効にします",
+  "no_auto_safemode": "自動セーフモードを無効化",
+  "no_auto_safemode_desc": "自動的にセーフモードへ移行するのを無効にします。テスト専用です。",
   "clear_rules": "ルールを消去",
   "clear_uids": "UID を消去",
   "clear_all": "すべて消去",

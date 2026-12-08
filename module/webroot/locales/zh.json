@@ -21,6 +21,8 @@
   "block_isolated_uids_desc": "绕过对 Android 隔离进程（UID 90000-99999）的重定向。",
   "safe_mode": "安全模式",
   "safe_mode_desc": "下次开机后禁用所有注入",
+  "no_auto_safemode": "禁用自动安全模式",
+  "no_auto_safemode_desc": "禁用自动进入安全模式，仅供测试使用",
   "clear_rules": "清除规则",
   "clear_uids": "清除 UID",
   "clear_all": "全部清除",

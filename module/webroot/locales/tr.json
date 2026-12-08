@@ -21,6 +21,8 @@
   "block_isolated_uids_desc": "Android izole servisleri (UID 90000-99999) için yönlendirmeyi es geç.",
   "safe_mode": "Güvenli Mod",
   "safe_mode_desc": "Bir sonraki önyüklemede enjeksiyonu devre dışı bırak",
+  "no_auto_safemode": "Otomatik Güvenli Modu Kapat",
+  "no_auto_safemode_desc": "Otomatik olarak güvenli moda geçmeyi devre dışı bırakır. Yalnızca test için.",
   "clear_rules": "Kuralları temizle",
   "clear_uids": "UID'leri temizle",
   "clear_all": "Hepsini temizle",

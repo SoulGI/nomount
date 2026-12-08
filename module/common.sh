@@ -5,6 +5,9 @@ NOMOUNT_DATA="/data/adb/nomount"
 LOADER="$MODDIR/bin/nm"
 BOOT_SEMAPHORE="$NOMOUNT_DATA/.booting"
 DUMP_RULES_FLAG="$NOMOUNT_DATA/dump_rules"
+NO_AUTO_SAFEMODE_FLAG="$NOMOUNT_DATA/.no_auto_safemode"
+AUTO_SAFEMODE_MARKER="$NOMOUNT_DATA/.auto_safemode"
+BOOTLOOP_LIMIT=3
 PROP_FILE="$MODDIR/module.prop"
 BASE_DESC="A metamodule that replaces OverlayFS/MagicMount with VFS path redirection."
 
@@ -19,7 +22,22 @@ try() {
     return 1
 }
 
+auto_safemode_disabled() {
+    [ -f "$NO_AUTO_SAFEMODE_FLAG" ]
+}
+
+# $2 "auto" marks a safe mode that NoMount enabled by itself: it is dropped after one
+# completed boot. A manual safe mode (no marker) stays until the user turns it off.
 disable_module() {
+    if auto_safemode_disabled; then
+        klogwarn "auto safe mode is disabled, keeping the module enabled ($1)"
+        return 0
+    fi
+    if [ "${2:-}" = "auto" ]; then
+        touch "$AUTO_SAFEMODE_MARKER"
+    else
+        rm -f "$AUTO_SAFEMODE_MARKER"
+    fi
     touch "$NOMOUNT_DATA/disable"
     sed -i "s|^description=.*|description=[$1] \\\\n$BASE_DESC|" "$PROP_FILE"
     rm -f "$BOOT_SEMAPHORE"
@@ -65,21 +83,32 @@ bootloop_check() {
         return 1
     fi
 
-    local current prev
+    local current prev strikes
     current=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)
     [ -z "$current" ] && current="fallback-$(date +%s)"
 
     if [ -f "$BOOT_SEMAPHORE" ] && [ -s "$BOOT_SEMAPHORE" ]; then
-        prev=$(cat "$BOOT_SEMAPHORE" 2>/dev/null || echo "MISSING")
+        prev=$(sed -n 1p "$BOOT_SEMAPHORE" 2>/dev/null || echo "MISSING")
+        strikes=$(sed -n 2p "$BOOT_SEMAPHORE" 2>/dev/null)
+        case "$strikes" in '' | *[!0-9]*) strikes=0 ;; esac
         if [ "$prev" != "$current" ]; then
-            klogerr "Bootloop detected (prev=$prev current=$current)"
-            _lock_release
-            disable_module "🚨 Bootloop Prevented"
-            return 1
+            strikes=$((strikes + 1))
+            if [ "$strikes" -ge "$BOOTLOOP_LIMIT" ] && ! auto_safemode_disabled; then
+                klogerr "Bootloop detected ($strikes/$BOOTLOOP_LIMIT), entering safe mode"
+                _lock_release
+                disable_module "🚨 Bootloop Prevented" auto
+                return 1
+            fi
+            if auto_safemode_disabled; then
+                klogwarn "Bootloop detected ($strikes/$BOOTLOOP_LIMIT), auto safe mode is disabled: continuing"
+            else
+                klogwarn "Bootloop detected ($strikes/$BOOTLOOP_LIMIT), continuing"
+            fi
+            printf '%s\n%s\n' "$current" "$strikes" > "$BOOT_SEMAPHORE"
         fi
     else
         klog "NoMount module boot log started"
-        echo "$current" > "$BOOT_SEMAPHORE"
+        printf '%s\n%s\n' "$current" 0 > "$BOOT_SEMAPHORE"
     fi
 
     _lock_release
